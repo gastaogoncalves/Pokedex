@@ -7,6 +7,13 @@
   --cor-primaria: #c62828;
   --cor-sobre-primaria: #ffffff;
   --cor-foco: #1565c0;
+  --cor-sombra: rgba(16, 24, 40, 0.08);
+  --pokebola-vermelho: #ee2a3a;
+  --pokebola-branco: #eef1f2;
+  --pokebola-faixa: #333333;
+  --pokebola-botao: #bcc3ca;
+  --cor-giro-fundo: rgba(20, 22, 26, 0.88);
+  --cor-giro-anel: #eef1f2;
 
   --fonte: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --texto-p: 0.875rem;
@@ -18,6 +25,7 @@
   --esp-2: 0.5rem;
   --esp-3: 0.75rem;
   --esp-4: 1rem;
+  --esp-5: 1.5rem;
   --esp-6: 2rem;
 
   --raio-total: 999px;

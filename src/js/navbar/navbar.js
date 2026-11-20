@@ -1,30 +1,34 @@
-import { createElement } from 'lucide';
 import { rotas } from '../rotas/rotas.js';
+import { criar } from '../componentes/elemento.js';
+import { icone } from '../componentes/icone.js';
+import { pokebola } from '../componentes/arte-tipo.js';
+import { girarPokebola } from '../efeitos/giro-pokebola.js';
 
-function icone(desenho) {
-  const svg = createElement(desenho);
-  svg.setAttribute('class', 'icone');
-  svg.setAttribute('aria-hidden', 'true');
-  return svg;
+function link(rota) {
+  const classe = rota.destaque ? 'menu__link menu__link--destaque' : 'menu__link';
+  const desenho = rota.destaque
+    ? criar('span', { classe: 'menu__bola' }, [pokebola()])
+    : icone(rota.icone);
+  const aoClicar = rota.destaque
+    ? (evento) => {
+        evento.preventDefault();
+        girarPokebola(`#${rota.caminho}`);
+      }
+    : undefined;
+  return criar('a', { classe, href: `#${rota.caminho}`, 'data-caminho': rota.caminho, aoClick: aoClicar }, [
+    desenho,
+    criar('span', { classe: 'menu__texto', texto: rota.titulo }),
+  ]);
 }
 
 export function montarMenu(nav) {
-  const links = rotas
-    .filter((rota) => rota.noMenu)
-    .map((rota) => {
-      const link = document.createElement('a');
-      link.className = 'menu__link';
-      link.href = `#${rota.caminho}`;
-      link.dataset.caminho = rota.caminho;
-      link.append(icone(rota.icone), rota.titulo);
-      return link;
-    });
-  nav.replaceChildren(...links);
+  const itens = rotas.filter((rota) => rota.menu).sort((a, b) => a.menu - b.menu);
+  nav.replaceChildren(...itens.map(link));
 }
 
 export function marcarAtivo(nav, caminhoAtual) {
-  for (const link of nav.querySelectorAll('.menu__link')) {
-    if (link.dataset.caminho === caminhoAtual) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
+  for (const item of nav.querySelectorAll('.menu__link')) {
+    if (item.dataset.caminho === caminhoAtual) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
   }
 }
