@@ -86,6 +86,7 @@
   gap: var(--esp-2);
   padding: var(--esp-2) var(--esp-4);
   border-radius: var(--raio-total);
+  border: 1px solid var(--cor-primaria);
   background: var(--cor-primaria);
   color: var(--cor-sobre-primaria);
   font-weight: 600;

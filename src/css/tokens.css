@@ -20,6 +20,7 @@
   --texto-m: 1rem;
   --texto-g: 1.25rem;
   --texto-gg: 1.5rem;
+  --texto-ggg: 2rem;
 
   --esp-1: 0.25rem;
   --esp-2: 0.5rem;
@@ -28,6 +29,7 @@
   --esp-5: 1.5rem;
   --esp-6: 2rem;
 
+  --raio-g: 1.5rem;
   --raio-total: 999px;
   --largura-conteudo: 40rem;
 }

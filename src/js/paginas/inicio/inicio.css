@@ -1,0 +1,45 @@
+.inicio__cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.inicio__titulo {
+  font-size: var(--texto-ggg);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.inicio__pergunta {
+  font-size: var(--texto-g);
+  font-weight: 600;
+  color: var(--cor-primaria);
+}
+
+.busca {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-4);
+  border-radius: var(--raio-g);
+  background: var(--cor-superficie);
+  box-shadow: 0 1px 3px var(--cor-sombra);
+}
+
+.busca__rotulo {
+  font-weight: 600;
+}
+
+.busca__linha {
+  display: flex;
+  gap: var(--esp-2);
+}
+
+.busca__campo {
+  flex: 1;
+  min-width: 0;
+  padding: var(--esp-2) var(--esp-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-total);
+  background: var(--cor-fundo);
+}
