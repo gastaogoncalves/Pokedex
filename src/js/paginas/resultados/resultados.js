@@ -1,9 +1,9 @@
-export function telaResultados(tela, { tipo }) {
+export function telaResultados(tela, { tipo, id }) {
   const titulo = document.createElement('h1');
   titulo.className = 'tela__titulo';
-  titulo.textContent = 'Resultados';
+  titulo.textContent = id ? 'Batalha' : 'Resultados';
   const subtitulo = document.createElement('p');
   subtitulo.className = 'tela__subtitulo';
-  subtitulo.textContent = `Tipo: ${tipo}`;
+  subtitulo.textContent = id ? `Adversário #${id}` : `Tipo: ${tipo}`;
   tela.append(titulo, subtitulo);
 }

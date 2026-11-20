@@ -43,3 +43,78 @@
   border-radius: var(--raio-total);
   background: var(--cor-fundo);
 }
+
+.busca__mensagem {
+  color: var(--cor-erro);
+  font-size: var(--texto-p);
+  font-weight: 600;
+}
+
+.busca__mensagem:empty {
+  display: none;
+}
+
+.busca__ajuda {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+}
+
+.busca__tentar {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-primaria);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.sugestoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sugestoes:empty {
+  display: none;
+}
+
+.sugestao {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  width: 100%;
+  padding: var(--esp-1) var(--esp-3);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-m);
+  background: var(--cor-superficie);
+  text-align: left;
+}
+
+.sugestao:active {
+  background: var(--cor-superficie-suave);
+}
+
+.sugestao__imagem {
+  flex: 0 0 18%;
+  max-width: 3rem;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+}
+
+.sugestao__nome {
+  flex: 1;
+  font-weight: 600;
+  min-width: 0;
+}
+
+.sugestao__numero {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+}
+
+.sugestao .icone {
+  color: var(--cor-primaria);
+}

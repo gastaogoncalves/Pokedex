@@ -7,6 +7,10 @@
   --cor-primaria: #c62828;
   --cor-sobre-primaria: #ffffff;
   --cor-foco: #1565c0;
+  --cor-superficie-suave: #eceef1;
+  --cor-erro: #b3261e;
+  --cor-aviso-fundo: #fff3cd;
+  --cor-aviso-texto: #664d03;
   --cor-sombra: rgba(16, 24, 40, 0.08);
   --pokebola-vermelho: #ee2a3a;
   --pokebola-branco: #eef1f2;
@@ -29,6 +33,8 @@
   --esp-5: 1.5rem;
   --esp-6: 2rem;
 
+  --raio-p: 0.5rem;
+  --raio-m: 0.875rem;
   --raio-g: 1.5rem;
   --raio-total: 999px;
   --largura-conteudo: 40rem;

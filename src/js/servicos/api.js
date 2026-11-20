@@ -1,0 +1,64 @@
+import { guardar, ler } from './cache.js';
+import { formatarNome } from '../util/formatar.js';
+
+const BASE = 'https://pokeapi.co/api/v2';
+const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
+const TEMPO_LIMITE_MS = 10000;
+// Acima deste id a PokéAPI lista formas alternativas (megas, regionais), que repetiriam pokémons na lista.
+const ULTIMO_ID_BASE = 1025;
+
+export class ErroApi extends Error {
+  constructor(tipo, mensagem) {
+    super(mensagem);
+    this.tipo = tipo;
+  }
+}
+
+async function buscarJson(caminho) {
+  let resposta;
+  try {
+    // Sem o no-store o navegador reaproveita o cache HTTP da PokéAPI (24h) e o modo offline nunca chega ao cache do app.
+    resposta = await fetch(`${BASE}${caminho}`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
+    });
+  } catch (erro) {
+    if (!navigator.onLine) throw new ErroApi('sem-internet', 'Você está sem internet.');
+    if (erro.name === 'TimeoutError') throw new ErroApi('erro', 'A PokéAPI demorou demais para responder.');
+    throw new ErroApi('erro', 'Não foi possível falar com a PokéAPI.');
+  }
+  if (resposta.status === 404) throw new ErroApi('nao-encontrado', 'Nada encontrado com esse nome.');
+  if (!resposta.ok) throw new ErroApi('erro', `A PokéAPI respondeu com erro ${resposta.status}.`);
+  return resposta.json();
+}
+
+async function comCache(chave, buscar) {
+  try {
+    const dados = await buscar();
+    const registro = guardar(chave, dados);
+    return { dados, doCache: false, atualizadoEm: registro.atualizadoEm };
+  } catch (erro) {
+    const salvo = erro.tipo === 'nao-encontrado' ? null : ler(chave);
+    if (salvo) return { dados: salvo.dados, doCache: true, atualizadoEm: salvo.atualizadoEm };
+    throw erro instanceof ErroApi ? erro : new ErroApi('erro', 'A resposta da PokéAPI veio num formato inesperado.');
+  }
+}
+
+function idDaUrl(url) {
+  return Number(url.split('/').filter(Boolean).pop());
+}
+
+export function miniatura(id) {
+  return `${SPRITES}/${id}.png`;
+}
+
+export function converterLista(json) {
+  return json.results
+    .map((item) => ({ id: idDaUrl(item.url), nome: formatarNome(item.name), chave: item.name }))
+    .filter((p) => p.id <= ULTIMO_ID_BASE)
+    .map((p) => ({ ...p, miniatura: miniatura(p.id) }));
+}
+
+export function buscarListaPokemon() {
+  return comCache('lista-pokemon', async () => converterLista(await buscarJson(`/pokemon?limit=${ULTIMO_ID_BASE}`)));
+}
