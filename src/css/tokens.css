@@ -8,7 +8,7 @@
   --cor-sobre-primaria: #ffffff;
   --cor-foco: #1565c0;
 
-  --fonte: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fonte: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --texto-p: 0.875rem;
   --texto-m: 1rem;
   --texto-g: 1.25rem;

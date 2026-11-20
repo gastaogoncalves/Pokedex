@@ -1,3 +1,6 @@
+import '@fontsource/poppins/400.css';
+import '@fontsource/poppins/600.css';
+import '@fontsource/poppins/700.css';
 import { rotas, rotaNaoEncontrada } from './rotas/rotas.js';
 import { montarMenu, marcarAtivo } from './navbar/navbar.js';
 
