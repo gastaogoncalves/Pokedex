@@ -12,6 +12,9 @@
   --cor-aviso-fundo: #fff3cd;
   --cor-aviso-texto: #664d03;
   --cor-sombra: rgba(16, 24, 40, 0.08);
+  --cor-chip-claro: rgba(255, 255, 255, 0.55);
+  --cor-transicao: #0b0b0f;
+  --cor-flash: #ffffff;
   --pokebola-vermelho: #ee2a3a;
   --pokebola-branco: #eef1f2;
   --pokebola-faixa: #333333;

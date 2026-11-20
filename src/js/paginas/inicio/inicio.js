@@ -3,12 +3,13 @@ import './inicio.css';
 import { criar } from '../../componentes/elemento.js';
 import { icone } from '../../componentes/icone.js';
 import { buscarListaPokemon } from '../../servicos/api.js';
+import { iniciarBatalha } from '../../efeitos/transicao.js';
 import { normalizarTexto, formatarNumero, formatarHora } from '../../util/formatar.js';
 
 const MAX_SUGESTOES = 6;
 
 function enfrentar(id) {
-  location.hash = `#/enfrentar/${id}`;
+  iniciarBatalha(`#/enfrentar/${id}`);
 }
 
 function filtrarPokemons(lista, texto) {

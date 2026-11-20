@@ -212,3 +212,67 @@
 @keyframes sumir {
   to { opacity: 0; }
 }
+
+.topo__som {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--esp-2);
+  border: 0;
+  border-radius: var(--raio-total);
+  background: var(--cor-chip-claro);
+  color: var(--cor-texto);
+}
+
+.transicao {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  pointer-events: all;
+}
+
+.transicao__flash {
+  position: absolute;
+  inset: 0;
+  background: var(--cor-flash);
+  opacity: 0;
+  animation: piscar 0.45s ease-in-out 2;
+}
+
+.transicao__faixas {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.transicao__faixa {
+  flex: 1;
+  background: var(--cor-transicao);
+  transform: translateX(-101%);
+  animation: fechar-faixa 0.4s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+}
+
+.transicao__faixa:nth-child(even) {
+  transform: translateX(101%);
+}
+
+.transicao--suave {
+  background: var(--cor-transicao);
+  animation: aparecer 0.3s ease forwards;
+}
+
+.transicao--saindo {
+  animation: sumir 0.45s ease forwards;
+}
+
+@keyframes piscar {
+  50% { opacity: 0.9; }
+}
+
+@keyframes fechar-faixa {
+  to { transform: translateX(0); }
+}
+
+
