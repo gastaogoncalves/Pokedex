@@ -16,6 +16,10 @@ function atalhoTipo(tipo) {
       classe: `atalho-tipo atalho-tipo--${tipo.id}`,
       href: `#/resultados/${tipo.id}`,
       'aria-label': `${formatarNome(tipo.id)} (${tipo.nome})`,
+      aoClick: (evento) => {
+        evento.preventDefault();
+        iniciarBatalha(`#/resultados/${tipo.id}`);
+      },
     },
     [
       criar('img', { classe: 'atalho-tipo__icone', src: `${ICONES_TIPOS}/${tipo.id}.png`, alt: '' }),
@@ -115,7 +119,7 @@ export function telaInicio(tela) {
         }
         const tipo = encontrarTipo(texto);
         if (tipo) {
-          location.hash = `#/resultados/${tipo.id}`;
+          iniciarBatalha(`#/resultados/${tipo.id}`);
           return;
         }
         const [primeiro] = lista ? filtrarPokemons(lista, texto) : [];
