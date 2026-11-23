@@ -56,7 +56,7 @@ Card concluído e commits em dias diferentes contam na nota individual (PROVA §
 3. Abra o PR para `main` com o título no mesmo formato do commit principal e
    preencha `.github/pull_request_template.md`. Ponha `POK-n` no título ou no
    corpo para o Linear ligar o PR ao card.
-4. Peça revisão ao outro integrante. Card → **In Review**.
+4. Peça revisão ao outro integrante. O card fica em **In Progress** com o link do PR (o time POK não tem o status "In Review").
 
 ## Fechar
 
