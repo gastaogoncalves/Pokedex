@@ -28,6 +28,15 @@ const NOMES_TIPO = {
   fairy: 'Fada',
 };
 
+const NOMES_STAT = {
+  hp: 'HP',
+  attack: 'Ataque',
+  defense: 'Defesa',
+  'special-attack': 'Ataque Esp.',
+  'special-defense': 'Defesa Esp.',
+  speed: 'Velocidade',
+};
+
 export class ErroApi extends Error {
   constructor(tipo, mensagem) {
     super(mensagem);
@@ -82,6 +91,25 @@ export function converterLista(json) {
     .map((item) => ({ id: idDaUrl(item.url), nome: formatarNome(item.name), chave: item.name }))
     .filter((p) => p.id <= ULTIMO_ID_BASE)
     .map((p) => ({ ...p, miniatura: miniatura(p.id) }));
+}
+
+// A PokéAPI manda altura em decímetros e peso em hectogramas.
+export function converterPokemon(json) {
+  return {
+    id: json.id,
+    nome: formatarNome(json.name),
+    chave: json.name,
+    miniatura: miniatura(json.id),
+    imagem: json.sprites?.other?.['official-artwork']?.front_default ?? miniatura(json.id),
+    tipos: [...json.types].sort((a, b) => a.slot - b.slot).map((t) => tipoDoApp(t.type.name)),
+    alturaM: json.height / 10,
+    pesoKg: json.weight / 10,
+    stats: json.stats.map((s) => ({
+      chave: s.stat.name,
+      nome: NOMES_STAT[s.stat.name] ?? formatarNome(s.stat.name),
+      valor: s.base_stat,
+    })),
+  };
 }
 
 export function buscarListaPokemon() {
