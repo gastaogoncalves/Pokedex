@@ -20,7 +20,7 @@ export default [
     rules: { 'no-restricted-globals': 'off' },
   },
   {
-    files: ['*.config.js'],
+    files: ['*.config.js', 'scripts/**/*.mjs'],
     languageOptions: { globals: globals.node },
   },
 ];
