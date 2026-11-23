@@ -115,3 +115,14 @@ export function converterPokemon(json) {
 export function buscarListaPokemon() {
   return comCache('lista-pokemon', async () => converterLista(await buscarJson(`/pokemon?limit=${ULTIMO_ID_BASE}`)));
 }
+
+export function buscarPokemon(id) {
+  return comCache(`pokemon:${id}`, async () => {
+    try {
+      return converterPokemon(await buscarJson(`/pokemon/${id}`));
+    } catch (erro) {
+      if (erro.tipo === 'nao-encontrado') throw new ErroApi('nao-encontrado', 'Nenhum pokémon com esse número.');
+      throw erro;
+    }
+  });
+}
