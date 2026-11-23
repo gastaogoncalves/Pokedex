@@ -7,6 +7,27 @@ const TEMPO_LIMITE_MS = 10000;
 // Acima deste id a PokéAPI lista formas alternativas (megas, regionais), que repetiriam pokémons na lista.
 const ULTIMO_ID_BASE = 1025;
 
+const NOMES_TIPO = {
+  normal: 'Normal',
+  fire: 'Fogo',
+  water: 'Água',
+  electric: 'Elétrico',
+  grass: 'Planta',
+  ice: 'Gelo',
+  fighting: 'Lutador',
+  poison: 'Venenoso',
+  ground: 'Terra',
+  flying: 'Voador',
+  psychic: 'Psíquico',
+  bug: 'Inseto',
+  rock: 'Pedra',
+  ghost: 'Fantasma',
+  dragon: 'Dragão',
+  dark: 'Sombrio',
+  steel: 'Aço',
+  fairy: 'Fada',
+};
+
 export class ErroApi extends Error {
   constructor(tipo, mensagem) {
     super(mensagem);
@@ -50,6 +71,10 @@ function idDaUrl(url) {
 
 export function miniatura(id) {
   return `${SPRITES}/${id}.png`;
+}
+
+export function tipoDoApp(chave) {
+  return { chave, nome: NOMES_TIPO[chave] ?? formatarNome(chave) };
 }
 
 export function converterLista(json) {
