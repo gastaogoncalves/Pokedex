@@ -21,7 +21,7 @@ nem edite `scripts/verificar-regras.mjs` para passar.
 
 ## 2. Revisão do diff
 
-Leia `git diff main...` e confira:
+Leia `git diff develop...` e confira:
 
 | Regra | Pergunta |
 |---|---|
@@ -33,7 +33,7 @@ Leia `git diff main...` e confira:
 | P5/P6 | Favoritos continuam no Capacitor Preferences (não no `localStorage`)? |
 | L2 | Algum filho flex ganhou `width`/`height` fixos? |
 | L4 | Algo pode estourar 360 px (texto longo sem `min-width: 0`, imagem sem `max-width`)? |
-| Autoria | `git log --format='%an <%ae>' main..` mostra só quem fez o trabalho? |
+| Autoria | `git log --format='%an <%ae>' develop..` mostra só quem fez o trabalho? |
 
 ## 3. Antes da entrega (PDF §8)
 
