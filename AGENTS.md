@@ -86,7 +86,8 @@ src/
   js/util/formatar.js        formatarNumero, formatarNome, formatarHora, normalizarTexto
   js/paginas/<nome>/         uma pasta por tela
 docs/                        prova, arquitetura, design e specs (leia antes)
-.claude/skills/              receitas passo a passo (servem para qualquer agente)
+.claude/skills/              receitas passo a passo (fonte)
+.agents/skills/              cópia das receitas para Codex, Antigravity e outros
 ```
 
 ## Padrões de código
@@ -104,8 +105,10 @@ docs/                        prova, arquitetura, design e specs (leia antes)
 
 ## Receitas (skills)
 
-Ficam em `.claude/skills/`. O Claude Code carrega sozinho; outros agentes podem
-ler o `SKILL.md` e seguir os passos.
+Ficam em `.claude/skills/` (Claude Code) e numa cópia em `.agents/skills/`
+(Codex, Antigravity e outros). **Edite só em `.claude/skills/`** e copie com
+`cp -r .claude/skills/. .agents/skills/`; o `npm run verificar` acusa se as duas
+ficarem diferentes.
 
 | Skill | Quando usar |
 |---|---|

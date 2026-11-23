@@ -73,6 +73,22 @@ const dependencias = Object.keys({ ...pacote.dependencies, ...pacote.devDependen
 const proibidas = dependencias.filter((d) => /^(react|vue|svelte|jquery|bootstrap|tailwindcss|@angular\/)/.test(d));
 for (const d of proibidas) falhas.push(`[SEM-FRAMEWORK] package.json  dependência proibida: ${d}`);
 
+// .claude/skills é a fonte; .agents/skills é a cópia para Codex, Antigravity e outros agentes.
+const SKILLS = join(RAIZ, '.claude', 'skills');
+const COPIA = join(RAIZ, '.agents', 'skills');
+for (const absoluto of arquivos(SKILLS)) {
+  const caminho = relative(SKILLS, absoluto);
+  let copia = null;
+  try {
+    copia = readFileSync(join(COPIA, caminho), 'utf8');
+  } catch {
+    // sem cópia: cai no aviso abaixo
+  }
+  if (copia !== readFileSync(absoluto, 'utf8')) {
+    falhas.push(`[SKILLS] .agents/skills/${caminho} difere de .claude/skills/${caminho}\n        → copie de novo: cp -r .claude/skills/. .agents/skills/`);
+  }
+}
+
 if (falhas.length) {
   console.error(`✗ ${falhas.length} problema(s) com as regras da prova:\n`);
   console.error(falhas.join('\n\n'));

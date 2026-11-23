@@ -32,7 +32,7 @@ npm run dev
 O repositório traz contexto para agentes de IA não perderem as regras da prova:
 
 - [`AGENTS.md`](AGENTS.md): instruções para qualquer agente (Codex, Copilot, Cursor...). O [`CLAUDE.md`](CLAUDE.md) importa ele para o Claude Code.
-- [`.claude/skills/`](.claude/skills/): receitas `nova-tela`, `nova-funcao-api`, `verificar-regras` e `entregar-task`.
+- [`.claude/skills/`](.claude/skills/): receitas `nova-tela`, `nova-funcao-api`, `verificar-regras` e `entregar-task`, com uma cópia em [`.agents/skills/`](.agents/skills/) para Codex e Antigravity.
 - [`.github/copilot-instructions.md`](.github/copilot-instructions.md): resumo para o GitHub Copilot.
 
 ## Equipe
