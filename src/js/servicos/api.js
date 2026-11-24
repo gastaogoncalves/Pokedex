@@ -54,6 +54,16 @@ async function comCache(chave, buscar) {
   }
 }
 
+// Para buscas que juntam várias respostas: se uma parte veio do cache, o aviso aparece,
+// e a hora é a da parte mais antiga, para o aviso não mentir sobre a idade dos dados.
+function juntar(respostas, dados) {
+  return {
+    dados,
+    doCache: respostas.some((r) => r.doCache),
+    atualizadoEm: Math.min(...respostas.map((r) => r.atualizadoEm)),
+  };
+}
+
 function idDaUrl(url) {
   return Number(url.split('/').filter(Boolean).pop());
 }
@@ -149,4 +159,17 @@ export function calcularVantagens(tiposDoAdversario) {
   })
     .filter((v) => v.multiplicador >= 2)
     .sort((a, b) => b.multiplicador - a.multiplicador || a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
+export async function buscarVantagens(id) {
+  const pokemon = await buscarPokemon(id);
+  const tipos = await Promise.all(pokemon.dados.tipos.map((t) => buscarTipo(t.chave)));
+  const vantagens = calcularVantagens(tipos.map((t) => t.dados));
+  return juntar([pokemon, ...tipos], { adversario: pokemon.dados, vantagens });
+}
+
+export async function buscarVantagensDoTipo(chave) {
+  const tipo = await buscarTipo(chave);
+  const adversario = { chave: tipo.dados.chave, nome: tipo.dados.nome };
+  return juntar([tipo], { adversario, vantagens: calcularVantagens([tipo.dados]) });
 }
