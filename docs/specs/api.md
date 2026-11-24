@@ -17,7 +17,15 @@ Toda função pública devolve `{ dados, doCache, atualizadoEm }` ou lança `Err
 |---|---|---|
 | `GET /pokemon?limit=1025` | `buscarListaPokemon` | `results[].name`, `results[].url` |
 | `GET /pokemon/{id ou nome}` | `buscarPokemon`, `buscarVantagens` | `id`, `name`, `types[].slot`, `types[].type.name`, `stats[].base_stat`, `stats[].stat.name`, `height` (dm), `weight` (hg), `sprites.other['official-artwork'].front_default` |
-| `GET /type/{nome}` | `buscarTipo`, `buscarVantagens`, `buscarPokemonsDoTipo` | `name`, `damage_relations.double_damage_from[]`, `.half_damage_from[]`, `.no_damage_from[]`, `pokemon[].pokemon.{name,url}` |
+| `GET /type/{nome}` | `buscarTipo`, `buscarVantagens`, `buscarVantagensDoTipo`, `buscarPokemonsDoTipo`, `buscarQuemVenceTipo` | `name`, `damage_relations.double_damage_from[]`, `.half_damage_from[]`, `.no_damage_from[]`, `pokemon[].pokemon.{name,url}` |
+
+## Nomes dos tipos
+
+A fonte única é `servicos/tipos.js`: a lista `TIPOS` (`[{ id, nome }]`, os 18 tipos)
+e `tipoPorId(id)`. O Início usa `TIPOS` direto nos botões. No `api.js`,
+`tipoDoApp(chave)` converte para o formato `{ chave, nome }` que sai em
+`converterPokemon` e `converterTipo`, e `calcularVantagens` percorre `TIPOS` como
+a lista de tipos atacantes. Nome novo ou corrigido muda **só** em `tipos.js`.
 
 ## Funções
 
@@ -56,6 +64,8 @@ Toda função pública devolve `{ dados, doCache, atualizadoEm }` ou lança `Err
   pokemons: [{ id, nome, chave, miniatura }],  // só id ≤ 1025
 }
 ```
+- 404 → `ErroApi('nao-encontrado', 'Esse tipo não existe.')`.
+- Tipo sem pokémons (como `stellar`) volta com `pokemons: []`.
 
 ### `calcularVantagens(tipos)`: POK-12, função pura
 - Entrada: a lista de `dados` de `buscarTipo` para cada tipo do adversário.
@@ -64,25 +74,56 @@ Toda função pública devolve `{ dados, doCache, atualizadoEm }` ou lança `Err
   `recebeNada`, para **cada** tipo do adversário.
 - Saída: `[{ chave, nome, multiplicador }]`, só com `multiplicador >= 2`, do maior
   para o menor (empate: ordem alfabética do `nome`).
-- **Exemplos para conferir** (use como teste manual):
+- **Exemplos para conferir**. O `npm run testar` (`scripts/testar-vantagens.mjs`)
+  confere estes casos sem internet:
 
 | Adversário | Esperado |
 |---|---|
-| Charizard (fire/flying) | Pedra 4×, Água 2×, Elétrico 2× (Terra 0× some) |
+| Charizard (fire/flying) | Pedra 4×, Água 2×, Elétrico 2× (Terrestre 0× some) |
 | Gyarados (water/flying) | Elétrico 4×, Pedra 2× |
-| Bulbasaur (grass/poison) | Fogo 2×, Gelo 2×, Voador 2×, Psíquico 2× |
-| Pikachu (electric) | Terra 2× |
+| Bulbasaur (grass/poison) | Fogo 2×, Gelo 2×, Psíquico 2×, Voador 2× |
+| Pikachu (electric) | Terrestre 2× |
 
 ### `buscarVantagens(id)`: POK-12
+- Para a Batalha (`#/enfrentar/:id`), quando o adversário é um pokémon.
 - Busca o pokémon e depois `/type/{chave}` de cada tipo dele (em paralelo,
   `Promise.all`), e chama `calcularVantagens`.
 - `dados`: `{ adversario: <dados de buscarPokemon>, vantagens: [...] }`.
 - `doCache` é `true` se **qualquer** parte veio do cache; `atualizadoEm` é a
   **mais antiga** das partes (para o aviso não mentir sobre a idade dos dados).
+  Essa regra vale para toda busca que junta várias respostas (`juntar` no `api.js`).
+
+### `buscarVantagensDoTipo(chave)`: POK-12
+- Para quando o adversário é só um tipo (os botões de tipo do Início).
+- Busca `/type/{chave}` e chama `calcularVantagens` com esse tipo só.
+- `dados`: `{ adversario: { chave, nome }, vantagens: [...] }`. Com um tipo só, o
+  multiplicador máximo é 2×.
 
 ### `buscarPokemonsDoTipo(chave)`: POK-13
-- Reaproveita `buscarTipo(chave)` e devolve `dados: tipo.pokemons`.
+- Reaproveita `buscarTipo(chave)` e devolve `dados: tipo.pokemons`
+  (`[{ id, nome, chave, miniatura }]`).
 - Lista vazia volta como `[]`. A tela mostra o estado vazio.
+
+### `buscarQuemVenceTipo(chave)`: POK-13
+- Para `#/resultados/:tipo` vindo do Início: "quem vence esse tipo?".
+- Chama `buscarVantagensDoTipo(chave)` e depois `buscarTipo` de cada tipo forte
+  (em paralelo, `Promise.all`).
+- `dados`:
+```js
+{
+  adversario: { chave: 'fire', nome: 'Fogo' },
+  vantagens: [{ chave: 'water', nome: 'Água', multiplicador: 2 }, ...],
+  pokemons: [{
+    id: 7, nome: 'Squirtle', chave: 'squirtle', miniatura: '.../7.png',
+    tipoForte: { chave: 'water', nome: 'Água' },
+    multiplicador: 2,
+  }, ...],
+}
+```
+- Um pokémon que aparece em mais de um tipo forte entra **uma vez**, com o
+  maior multiplicador. A lista sai ordenada por multiplicador (maior primeiro) e
+  depois por `id`. A ordenação e o filtro que o usuário escolhe ficam na tela.
+- `doCache` e `atualizadoEm` seguem a mesma regra do `buscarVantagens`.
 
 ### `textoDoCache(atualizadoEm)`: POK-15
 - Devolve `"dados de 14h32"` (ou `"dados de 21/11 às 14h32"` se não for de hoje),

@@ -12,7 +12,7 @@ Esta tabela também vai para o Docs §2.
 |---|---|---|---|---|---|
 | 1 Início | `#/` | Início | a pergunta, a busca por nome ou número e as sugestões | `buscarListaPokemon` | pronta |
 | 2 Resultados | `#/enfrentar/:id` | Batalha | o adversário e os tipos que vencem ele (4×, 2×) | `buscarVantagens(id)` | POK-20 |
-| 2 Resultados | `#/resultados/:tipo` | Resultados | os pokémons do tipo, com **ordenação e filtro feitos no app** | `buscarPokemonsDoTipo(tipo)` | POK-21 |
+| 2 Resultados | `#/resultados/:tipo` | Resultados | os pokémons do tipo, com **ordenação e filtro feitos no app** | `buscarQuemVenceTipo(tipo)` vindo do Início; `buscarPokemonsDoTipo(tipo)` vindo da Batalha (a confirmar, ver abaixo) | POK-21 |
 | 3 Detalhe | `#/detalhe/:id` | Detalhe | imagem, tipos, altura, peso, stats e o botão de favoritar | `buscarPokemon(id)` + `favoritos.js` | POK-22, POK-23 |
 | 4 Favoritos | `#/favoritos` | Favoritos | os pokémons salvos no aparelho | `listarFavoritos()` (Preferences) | POK-23 |
 | 5 Sobre | `#/sobre` | Sobre | a PokéAPI, o link e a hora da última atualização | `ultimaAtualizacao()` | POK-18 |
@@ -42,6 +42,14 @@ Início ──busca/toque──▶ Batalha (#/enfrentar/6)
 - Funciona depois de um F5.
 
 ### Resultados: `#/resultados/:tipo`
+- **De onde vêm os dados** (proposta do Danilo; o Gastão confirma o uso final):
+  - Vindo do **Início** (botão de tipo ou busca por nome de tipo), o tipo é o
+    **adversário**: a tela responde "quem vence esse tipo?" com
+    `buscarQuemVenceTipo(tipo)`. Cada pokémon traz `tipoForte` e `multiplicador`.
+  - Vindo da **Batalha** (toque num tipo forte), o tipo é o **atacante**: a tela
+    lista os pokémons dele com `buscarPokemonsDoTipo(tipo)`.
+  - As duas origens usam a mesma rota hoje. Como a tela vai distinguir uma da
+    outra (rota nova ou parâmetro) é decisão da POK-21.
 - Título com o nome do tipo em português e o chip colorido.
 - Controles: ordenar por **número** ou **nome**, e um campo de filtro por texto (com `normalizarTexto`).
 - Ordenar e filtrar **não** chamam a API de novo (o PDF exige critério "feito no app").
