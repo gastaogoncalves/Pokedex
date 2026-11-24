@@ -1,32 +1,12 @@
 import { guardar, ler } from './cache.js';
 import { formatarNome } from '../util/formatar.js';
+import { tipoPorId } from './tipos.js';
 
 const BASE = 'https://pokeapi.co/api/v2';
 const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
 const TEMPO_LIMITE_MS = 10000;
 // Acima deste id a PokéAPI lista formas alternativas (megas, regionais), que repetiriam pokémons na lista.
 const ULTIMO_ID_BASE = 1025;
-
-const NOMES_TIPO = {
-  normal: 'Normal',
-  fire: 'Fogo',
-  water: 'Água',
-  electric: 'Elétrico',
-  grass: 'Planta',
-  ice: 'Gelo',
-  fighting: 'Lutador',
-  poison: 'Venenoso',
-  ground: 'Terra',
-  flying: 'Voador',
-  psychic: 'Psíquico',
-  bug: 'Inseto',
-  rock: 'Pedra',
-  ghost: 'Fantasma',
-  dragon: 'Dragão',
-  dark: 'Sombrio',
-  steel: 'Aço',
-  fairy: 'Fada',
-};
 
 const NOMES_STAT = {
   hp: 'HP',
@@ -83,7 +63,7 @@ export function miniatura(id) {
 }
 
 export function tipoDoApp(chave) {
-  return { chave, nome: NOMES_TIPO[chave] ?? formatarNome(chave) };
+  return { chave, nome: tipoPorId(chave).nome };
 }
 
 export function converterLista(json) {
