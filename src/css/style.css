@@ -258,11 +258,6 @@
   transform: translateX(101%);
 }
 
-.transicao--suave {
-  background: var(--cor-transicao);
-  animation: aparecer 0.3s ease forwards;
-}
-
 .transicao--saindo {
   animation: sumir 0.45s ease forwards;
 }

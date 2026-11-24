@@ -10,7 +10,7 @@ import { telaNaoEncontrada } from '../paginas/nao-encontrada/nao-encontrada.js';
 
 export const rotas = [
   { caminho: '/', titulo: 'Início', menu: 3, destaque: true, tela: telaInicio },
-  { caminho: '/resultados/:tipo', titulo: 'Resultados', tela: telaResultados },
+  { caminho: '/resultados/:tipo', titulo: 'Resultados', tela: telaResultados, musica: true },
   { caminho: '/enfrentar/:id', titulo: 'Batalha', tela: telaResultados, musica: true },
   { caminho: '/detalhe/:id', titulo: 'Detalhe', tela: telaDetalhe },
   { caminho: '/time', titulo: 'Time', icone: Users, menu: 1, tela: telaTime },
