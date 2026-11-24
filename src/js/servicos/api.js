@@ -1,6 +1,6 @@
 import { guardar, ler } from './cache.js';
 import { formatarNome } from '../util/formatar.js';
-import { tipoPorId } from './tipos.js';
+import { TIPOS, tipoPorId } from './tipos.js';
 
 const BASE = 'https://pokeapi.co/api/v2';
 const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
@@ -133,4 +133,20 @@ export function buscarTipo(chave) {
       throw erro;
     }
   });
+}
+
+// Recebe os `dados` de buscarTipo de cada tipo do adversário. Um tipo atacante que
+// acerta os dois tipos em dobro vale 4×; se um deles é imune, a vantagem some (0×).
+export function calcularVantagens(tiposDoAdversario) {
+  return TIPOS.map((atacante) => {
+    let multiplicador = 1;
+    for (const defensor of tiposDoAdversario) {
+      if (defensor.recebeDobro.includes(atacante.id)) multiplicador *= 2;
+      if (defensor.recebeMetade.includes(atacante.id)) multiplicador *= 0.5;
+      if (defensor.recebeNada.includes(atacante.id)) multiplicador *= 0;
+    }
+    return { chave: atacante.id, nome: atacante.nome, multiplicador };
+  })
+    .filter((v) => v.multiplicador >= 2)
+    .sort((a, b) => b.multiplicador - a.multiplicador || a.nome.localeCompare(b.nome, 'pt-BR'));
 }
