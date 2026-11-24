@@ -173,3 +173,29 @@ export async function buscarVantagensDoTipo(chave) {
   const adversario = { chave: tipo.dados.chave, nome: tipo.dados.nome };
   return juntar([tipo], { adversario, vantagens: calcularVantagens([tipo.dados]) });
 }
+
+export async function buscarPokemonsDoTipo(chave) {
+  const tipo = await buscarTipo(chave);
+  return { ...tipo, dados: tipo.dados.pokemons };
+}
+
+// "Quem vence esse tipo?": os pokémons dos tipos fortes contra ele. Um pokémon com
+// dois tipos fortes aparece uma vez só, pelo maior multiplicador.
+export async function buscarQuemVenceTipo(chave) {
+  const resposta = await buscarVantagensDoTipo(chave);
+  const { vantagens } = resposta.dados;
+  const fortes = await Promise.all(vantagens.map((v) => buscarTipo(v.chave)));
+
+  const porId = new Map();
+  fortes.forEach((forte, i) => {
+    const { multiplicador } = vantagens[i];
+    const tipoForte = { chave: vantagens[i].chave, nome: vantagens[i].nome };
+    for (const pokemon of forte.dados.pokemons) {
+      const atual = porId.get(pokemon.id);
+      if (!atual || multiplicador > atual.multiplicador) porId.set(pokemon.id, { ...pokemon, tipoForte, multiplicador });
+    }
+  });
+  const pokemons = [...porId.values()].sort((a, b) => b.multiplicador - a.multiplicador || a.id - b.id);
+
+  return juntar([resposta, ...fortes], { ...resposta.dados, pokemons });
+}
