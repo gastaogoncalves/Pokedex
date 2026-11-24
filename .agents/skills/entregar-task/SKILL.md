@@ -12,9 +12,9 @@ Card concluído e commits em dias diferentes contam na nota individual (PROVA §
 
 1. Leia a issue (`POK-n`): critérios de aceite e "Agent notes".
 2. Confira se é sua: o responsável no card precisa ser quem vai commitar.
-3. Atualize a `main` e crie o branch com o nome que o Linear sugere:
+3. Atualize a `develop` e crie o branch a partir dela, com o nome que o Linear sugere:
    ```bash
-   git switch main && git pull
+   git switch develop && git pull
    git switch -c <usuario>/pok-n-descricao-curta
    ```
 4. Card → **In Progress**.
@@ -53,13 +53,14 @@ Card concluído e commits em dias diferentes contam na nota individual (PROVA §
 
 1. Rode a skill `verificar-regras`.
 2. `git push -u origin <branch>`.
-3. Abra o PR para `main` com o título no mesmo formato do commit principal e
-   preencha `.github/pull_request_template.md`. Ponha `POK-n` no título ou no
+3. Abra o PR para `develop` (`gh pr create --base develop`), nunca para a `main`.
+   O título segue o mesmo formato do commit principal. Preencha `.github/pull_request_template.md`. Ponha `POK-n` no título ou no
    corpo para o Linear ligar o PR ao card.
 4. Peça revisão ao outro integrante. O card fica em **In Progress** com o link do PR (o time POK não tem o status "In Review").
 
 ## Fechar
 
-- Merge depois da aprovação, e o card vai para **Done**.
+- Merge na `develop` depois da aprovação, e o card vai para **Done**.
+- A `main` só recebe a `develop` quando o time fecha uma versão para entrega.
 - Card concluído e atribuído a você é uma das três fontes da nota: não feche
   card de outra pessoa nem deixe o seu aberto depois do merge.

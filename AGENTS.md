@@ -126,7 +126,7 @@ ficarem diferentes.
   em português, com o escopo da pasta e o id da issue:
   `feat(api): adiciona buscarVantagens com damage_relations (POK-12)`.
   Tipos: `feat`, `fix`, `refactor`, `style`, `docs`, `test`, `chore`.
-- **PR** para `main`, com o template de `.github/pull_request_template.md`
+- **PR** para `develop`, com o template de `.github/pull_request_template.md`
   preenchido. O outro integrante revisa.
 
 ### Autoria conta nota

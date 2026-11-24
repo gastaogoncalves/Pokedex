@@ -7,6 +7,36 @@ const TEMPO_LIMITE_MS = 10000;
 // Acima deste id a PokéAPI lista formas alternativas (megas, regionais), que repetiriam pokémons na lista.
 const ULTIMO_ID_BASE = 1025;
 
+const NOMES_TIPO = {
+  normal: 'Normal',
+  fire: 'Fogo',
+  water: 'Água',
+  electric: 'Elétrico',
+  grass: 'Planta',
+  ice: 'Gelo',
+  fighting: 'Lutador',
+  poison: 'Venenoso',
+  ground: 'Terra',
+  flying: 'Voador',
+  psychic: 'Psíquico',
+  bug: 'Inseto',
+  rock: 'Pedra',
+  ghost: 'Fantasma',
+  dragon: 'Dragão',
+  dark: 'Sombrio',
+  steel: 'Aço',
+  fairy: 'Fada',
+};
+
+const NOMES_STAT = {
+  hp: 'HP',
+  attack: 'Ataque',
+  defense: 'Defesa',
+  'special-attack': 'Ataque Esp.',
+  'special-defense': 'Defesa Esp.',
+  speed: 'Velocidade',
+};
+
 export class ErroApi extends Error {
   constructor(tipo, mensagem) {
     super(mensagem);
@@ -52,6 +82,10 @@ export function miniatura(id) {
   return `${SPRITES}/${id}.png`;
 }
 
+export function tipoDoApp(chave) {
+  return { chave, nome: NOMES_TIPO[chave] ?? formatarNome(chave) };
+}
+
 export function converterLista(json) {
   return json.results
     .map((item) => ({ id: idDaUrl(item.url), nome: formatarNome(item.name), chave: item.name }))
@@ -59,6 +93,36 @@ export function converterLista(json) {
     .map((p) => ({ ...p, miniatura: miniatura(p.id) }));
 }
 
+// A PokéAPI manda altura em decímetros e peso em hectogramas.
+export function converterPokemon(json) {
+  return {
+    id: json.id,
+    nome: formatarNome(json.name),
+    chave: json.name,
+    miniatura: miniatura(json.id),
+    imagem: json.sprites?.other?.['official-artwork']?.front_default ?? miniatura(json.id),
+    tipos: [...json.types].sort((a, b) => a.slot - b.slot).map((t) => tipoDoApp(t.type.name)),
+    alturaM: json.height / 10,
+    pesoKg: json.weight / 10,
+    stats: json.stats.map((s) => ({
+      chave: s.stat.name,
+      nome: NOMES_STAT[s.stat.name] ?? formatarNome(s.stat.name),
+      valor: s.base_stat,
+    })),
+  };
+}
+
 export function buscarListaPokemon() {
   return comCache('lista-pokemon', async () => converterLista(await buscarJson(`/pokemon?limit=${ULTIMO_ID_BASE}`)));
+}
+
+export function buscarPokemon(id) {
+  return comCache(`pokemon:${id}`, async () => {
+    try {
+      return converterPokemon(await buscarJson(`/pokemon/${id}`));
+    } catch (erro) {
+      if (erro.tipo === 'nao-encontrado') throw new ErroApi('nao-encontrado', 'Nenhum pokémon com esse número.');
+      throw erro;
+    }
+  });
 }
