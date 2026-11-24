@@ -66,11 +66,28 @@ export function tipoDoApp(chave) {
   return { chave, nome: tipoPorId(chave).nome };
 }
 
-export function converterLista(json) {
-  return json.results
+// A PokéAPI usa { name, url } tanto na lista geral quanto na lista de pokémons de um tipo.
+function converterItens(itens) {
+  return itens
     .map((item) => ({ id: idDaUrl(item.url), nome: formatarNome(item.name), chave: item.name }))
     .filter((p) => p.id <= ULTIMO_ID_BASE)
     .map((p) => ({ ...p, miniatura: miniatura(p.id) }));
+}
+
+export function converterLista(json) {
+  return converterItens(json.results);
+}
+
+export function converterTipo(json) {
+  const chaves = (tipos) => tipos.map((t) => t.name);
+  const relacoes = json.damage_relations;
+  return {
+    ...tipoDoApp(json.name),
+    recebeDobro: chaves(relacoes.double_damage_from),
+    recebeMetade: chaves(relacoes.half_damage_from),
+    recebeNada: chaves(relacoes.no_damage_from),
+    pokemons: converterItens(json.pokemon.map((p) => p.pokemon)),
+  };
 }
 
 // A PokéAPI manda altura em decímetros e peso em hectogramas.
@@ -102,6 +119,17 @@ export function buscarPokemon(id) {
       return converterPokemon(await buscarJson(`/pokemon/${id}`));
     } catch (erro) {
       if (erro.tipo === 'nao-encontrado') throw new ErroApi('nao-encontrado', 'Nenhum pokémon com esse número.');
+      throw erro;
+    }
+  });
+}
+
+export function buscarTipo(chave) {
+  return comCache(`tipo:${chave}`, async () => {
+    try {
+      return converterTipo(await buscarJson(`/type/${chave}`));
+    } catch (erro) {
+      if (erro.tipo === 'nao-encontrado') throw new ErroApi('nao-encontrado', 'Esse tipo não existe.');
       throw erro;
     }
   });
