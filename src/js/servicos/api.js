@@ -1,5 +1,5 @@
 import { guardar, ler } from './cache.js';
-import { formatarNome } from '../util/formatar.js';
+import { formatarHora, formatarNome } from '../util/formatar.js';
 import { TIPOS, tipoPorId } from './tipos.js';
 
 const BASE = 'https://pokeapi.co/api/v2';
@@ -62,6 +62,11 @@ function juntar(respostas, dados) {
     doCache: respostas.some((r) => r.doCache),
     atualizadoEm: Math.min(...respostas.map((r) => r.atualizadoEm)),
   };
+}
+
+// Texto do aviso de cache, igual em todas as telas: "dados de 14h32".
+export function textoDoCache(atualizadoEm) {
+  return `dados de ${formatarHora(atualizadoEm)}`;
 }
 
 function idDaUrl(url) {
