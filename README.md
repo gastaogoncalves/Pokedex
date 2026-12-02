@@ -9,6 +9,17 @@ npm install
 npm run dev
 ```
 
+### No emulador Android
+
+Requer o Android Studio instalado com um emulador configurado (AVD):
+
+```bash
+npm install
+npm run android
+```
+
+O script gera o build em `dist/`, sincroniza com o projeto em `android/` (`npx cap sync android`) e abre o Android Studio. Basta clicar em **Run** para rodar no emulador. (Gerar APK está fora do escopo da entrega.)
+
 ## Scripts
 
 - `npm run dev`: servidor de desenvolvimento
