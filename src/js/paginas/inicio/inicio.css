@@ -118,3 +118,61 @@
 .sugestao .icone {
   color: var(--cor-primaria);
 }
+
+.inicio__atalhos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.inicio__subtitulo {
+  font-size: var(--texto-m);
+  color: var(--cor-texto-suave);
+}
+
+.atalhos-tipos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.atalho-tipo {
+  flex: 1 1 calc(50% - var(--esp-2));
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-width: 0;
+  padding: var(--esp-1) var(--esp-3) var(--esp-1) var(--esp-1);
+  border-radius: var(--raio-total);
+  color: var(--cor-sobre-forte);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 2px var(--cor-sombra-texto);
+  text-transform: uppercase;
+  text-decoration: none;
+  box-shadow: 0 1px 3px var(--cor-sombra);
+}
+
+.atalho-tipo:active {
+  filter: brightness(0.92);
+}
+
+.atalho-tipo__icone {
+  flex: 0 0 auto;
+  max-width: 2.25rem;
+  aspect-ratio: 1;
+}
+
+.atalho-tipo__nome {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 37.5rem) {
+  .atalho-tipo {
+    flex-basis: calc(33.333% - var(--esp-2));
+  }
+}

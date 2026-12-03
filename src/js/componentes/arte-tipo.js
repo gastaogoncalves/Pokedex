@@ -1,4 +1,20 @@
+import { DESENHOS } from './desenhos-tipos.js';
+
 const SVG = 'http://www.w3.org/2000/svg';
+
+export function arteTipo(idTipo, classe = '') {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('width', '24');
+  svg.setAttribute('height', '24');
+  svg.setAttribute('class', `arte-tipo ${classe}`.trim());
+  svg.setAttribute('aria-hidden', 'true');
+  const caminho = document.createElementNS(SVG, 'path');
+  caminho.setAttribute('d', DESENHOS[idTipo] ?? DESENHOS.normal);
+  caminho.setAttribute('fill-rule', 'evenodd');
+  svg.append(caminho);
+  return svg;
+}
 
 export function pokebola(classe = '') {
   const svg = document.createElementNS(SVG, 'svg');

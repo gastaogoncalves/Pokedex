@@ -2,14 +2,37 @@ import { Search, Swords } from 'lucide';
 import './inicio.css';
 import { criar } from '../../componentes/elemento.js';
 import { icone } from '../../componentes/icone.js';
+import { TIPOS } from '../../servicos/tipos.js';
 import { buscarListaPokemon } from '../../servicos/api.js';
 import { iniciarBatalha } from '../../efeitos/transicao.js';
-import { normalizarTexto, formatarNumero, formatarHora } from '../../util/formatar.js';
+import { normalizarTexto, formatarNumero, formatarHora, formatarNome } from '../../util/formatar.js';
+
+const ICONES_TIPOS = `${import.meta.env.BASE_URL}tipos`;
+
+function atalhoTipo(tipo) {
+  return criar(
+    'a',
+    {
+      classe: `atalho-tipo cor-tipo--${tipo.id}`,
+      href: `#/resultados/${tipo.id}`,
+      'aria-label': `${formatarNome(tipo.id)} (${tipo.nome})`,
+      aoClick: (evento) => {
+        evento.preventDefault();
+        iniciarBatalha(`#/resultados/${tipo.id}`);
+      },
+    },
+    [
+      criar('img', { classe: 'atalho-tipo__icone', src: `${ICONES_TIPOS}/${tipo.id}.png`, alt: '' }),
+      criar('span', { classe: 'atalho-tipo__nome', texto: formatarNome(tipo.id) }),
+    ],
+  );
+}
 
 const MAX_SUGESTOES = 6;
 
-function enfrentar(id) {
-  iniciarBatalha(`#/enfrentar/${id}`);
+function encontrarTipo(texto) {
+  const procurado = normalizarTexto(texto);
+  return TIPOS.find((tipo) => normalizarTexto(tipo.nome) === procurado || tipo.id === procurado);
 }
 
 function filtrarPokemons(lista, texto) {
@@ -23,7 +46,7 @@ function filtrarPokemons(lista, texto) {
 
 function sugestao(pokemon) {
   return criar('li', {}, [
-    criar('button', { classe: 'sugestao', type: 'button', aoClick: () => enfrentar(pokemon.id) }, [
+    criar('button', { classe: 'sugestao', type: 'button', aoClick: () => iniciarBatalha(`#/enfrentar/${pokemon.id}`) }, [
       criar('img', { classe: 'sugestao__imagem', src: pokemon.miniatura, alt: '', loading: 'lazy' }),
       criar('span', { classe: 'sugestao__nome', texto: pokemon.nome }),
       criar('span', { classe: 'sugestao__numero', texto: formatarNumero(pokemon.id) }),
@@ -53,7 +76,7 @@ export function telaInicio(tela) {
     if (!lista) return;
     const encontrados = filtrarPokemons(lista, campo.value).slice(0, MAX_SUGESTOES);
     sugestoes.replaceChildren(...encontrados.map(sugestao));
-    if (campo.value.trim() && encontrados.length === 0) {
+    if (campo.value.trim() && encontrados.length === 0 && !encontrarTipo(campo.value)) {
       situacaoLista.textContent = 'Nenhum pokémon com esse nome.';
     } else {
       situacaoLista.textContent = 'Toque no pokémon que você vai enfrentar.';
@@ -94,11 +117,16 @@ export function telaInicio(tela) {
           campo.focus();
           return;
         }
+        const tipo = encontrarTipo(texto);
+        if (tipo) {
+          iniciarBatalha(`#/resultados/${tipo.id}`);
+          return;
+        }
         const [primeiro] = lista ? filtrarPokemons(lista, texto) : [];
         if (primeiro) {
-          enfrentar(primeiro.id);
+          iniciarBatalha(`#/enfrentar/${primeiro.id}`);
         } else if (!lista && /^#?\d+$/.test(texto)) {
-          enfrentar(Number(texto.replace('#', '')));
+          iniciarBatalha(`#/enfrentar/${Number(texto.replace('#', ''))}`);
         } else if (!lista) {
           mensagem.textContent = 'A lista de pokémons ainda não carregou. Use o número do pokémon ou tente de novo.';
         } else {
@@ -129,6 +157,10 @@ export function telaInicio(tela) {
       }),
     ]),
     formulario,
+    criar('div', { classe: 'inicio__atalhos' }, [
+      criar('h2', { classe: 'inicio__subtitulo', texto: 'Ou escolha só o tipo' }),
+      criar('div', { classe: 'atalhos-tipos' }, TIPOS.map(atalhoTipo)),
+    ]),
   );
 
   carregarLista();
