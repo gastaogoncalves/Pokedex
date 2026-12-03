@@ -60,6 +60,7 @@ nav#menu.menu        sticky embaixo; itens flex: 1; pokébola central em destaqu
 | Estados (POK-19) | `.estado`, `.estado--carregando`, `--erro`, `--vazio`, `--sem-internet` | os 4 estados [A3] |
 | Aviso de cache | `.aviso-cache` | faixa "dados de 14h32" com `--cor-aviso-*` |
 | Chip de tipo | `.tipo`, `.tipo--<chave>` | tipo do pokémon com a cor do token |
+| Cartão Sobre | `.sobre__cartao`, `.sobre__titulo`, `.sobre__texto`, `.sobre__atualizacao`, `.sobre__link` | blocos informativos da tela Sobre |
 
 Ao criar um componente novo, registre a classe nesta tabela.
 
