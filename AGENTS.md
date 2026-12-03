@@ -121,7 +121,11 @@ ficarem diferentes.
 
 - **Kanban:** Linear, time `POK`, projeto "Pokédex de Estudo — Prova final".
   Toda mudança nasce de uma issue (`POK-n`).
-- **Branch:** o nome que o Linear sugere (`<usuario>/pok-n-descricao`).
+- **Branch:** `<tipo>/pok-n-descricao-curta`, com o mesmo tipo do commit principal
+  (`feat`, `fix`, `refactor`, `style`, `docs`, `test`, `chore`). Ex.:
+  `feat/pok-12-vantagens-do-tipo`, `docs/pok-29-agents-e-skills`. O `pok-n` no
+  nome liga o branch ao card do Linear; task com duas issues leva as duas
+  (`feat/pok-12-pok-13-...`). Nasce sempre da `develop` atualizada.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/pt-br/)
   em português, com o escopo da pasta e o id da issue:
   `feat(api): adiciona buscarVantagens com damage_relations (POK-12)`.

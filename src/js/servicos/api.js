@@ -1,32 +1,12 @@
 import { guardar, ler } from './cache.js';
 import { formatarNome } from '../util/formatar.js';
+import { TIPOS, tipoPorId } from './tipos.js';
 
 const BASE = 'https://pokeapi.co/api/v2';
 const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
 const TEMPO_LIMITE_MS = 10000;
 // Acima deste id a PokéAPI lista formas alternativas (megas, regionais), que repetiriam pokémons na lista.
 const ULTIMO_ID_BASE = 1025;
-
-const NOMES_TIPO = {
-  normal: 'Normal',
-  fire: 'Fogo',
-  water: 'Água',
-  electric: 'Elétrico',
-  grass: 'Planta',
-  ice: 'Gelo',
-  fighting: 'Lutador',
-  poison: 'Venenoso',
-  ground: 'Terra',
-  flying: 'Voador',
-  psychic: 'Psíquico',
-  bug: 'Inseto',
-  rock: 'Pedra',
-  ghost: 'Fantasma',
-  dragon: 'Dragão',
-  dark: 'Sombrio',
-  steel: 'Aço',
-  fairy: 'Fada',
-};
 
 const NOMES_STAT = {
   hp: 'HP',
@@ -74,6 +54,16 @@ async function comCache(chave, buscar) {
   }
 }
 
+// Para buscas que juntam várias respostas: se uma parte veio do cache, o aviso aparece,
+// e a hora é a da parte mais antiga, para o aviso não mentir sobre a idade dos dados.
+function juntar(respostas, dados) {
+  return {
+    dados,
+    doCache: respostas.some((r) => r.doCache),
+    atualizadoEm: Math.min(...respostas.map((r) => r.atualizadoEm)),
+  };
+}
+
 function idDaUrl(url) {
   return Number(url.split('/').filter(Boolean).pop());
 }
@@ -83,14 +73,31 @@ export function miniatura(id) {
 }
 
 export function tipoDoApp(chave) {
-  return { chave, nome: NOMES_TIPO[chave] ?? formatarNome(chave) };
+  return { chave, nome: tipoPorId(chave).nome };
 }
 
-export function converterLista(json) {
-  return json.results
+// A PokéAPI usa { name, url } tanto na lista geral quanto na lista de pokémons de um tipo.
+function converterItens(itens) {
+  return itens
     .map((item) => ({ id: idDaUrl(item.url), nome: formatarNome(item.name), chave: item.name }))
     .filter((p) => p.id <= ULTIMO_ID_BASE)
     .map((p) => ({ ...p, miniatura: miniatura(p.id) }));
+}
+
+export function converterLista(json) {
+  return converterItens(json.results);
+}
+
+export function converterTipo(json) {
+  const chaves = (tipos) => tipos.map((t) => t.name);
+  const relacoes = json.damage_relations;
+  return {
+    ...tipoDoApp(json.name),
+    recebeDobro: chaves(relacoes.double_damage_from),
+    recebeMetade: chaves(relacoes.half_damage_from),
+    recebeNada: chaves(relacoes.no_damage_from),
+    pokemons: converterItens(json.pokemon.map((p) => p.pokemon)),
+  };
 }
 
 // A PokéAPI manda altura em decímetros e peso em hectogramas.
@@ -125,4 +132,70 @@ export function buscarPokemon(id) {
       throw erro;
     }
   });
+}
+
+export function buscarTipo(chave) {
+  return comCache(`tipo:${chave}`, async () => {
+    try {
+      return converterTipo(await buscarJson(`/type/${chave}`));
+    } catch (erro) {
+      if (erro.tipo === 'nao-encontrado') throw new ErroApi('nao-encontrado', 'Esse tipo não existe.');
+      throw erro;
+    }
+  });
+}
+
+// Recebe os `dados` de buscarTipo de cada tipo do adversário. Um tipo atacante que
+// acerta os dois tipos em dobro vale 4×; se um deles é imune, a vantagem some (0×).
+export function calcularVantagens(tiposDoAdversario) {
+  return TIPOS.map((atacante) => {
+    let multiplicador = 1;
+    for (const defensor of tiposDoAdversario) {
+      if (defensor.recebeDobro.includes(atacante.id)) multiplicador *= 2;
+      if (defensor.recebeMetade.includes(atacante.id)) multiplicador *= 0.5;
+      if (defensor.recebeNada.includes(atacante.id)) multiplicador *= 0;
+    }
+    return { chave: atacante.id, nome: atacante.nome, multiplicador };
+  })
+    .filter((v) => v.multiplicador >= 2)
+    .sort((a, b) => b.multiplicador - a.multiplicador || a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
+export async function buscarVantagens(id) {
+  const pokemon = await buscarPokemon(id);
+  const tipos = await Promise.all(pokemon.dados.tipos.map((t) => buscarTipo(t.chave)));
+  const vantagens = calcularVantagens(tipos.map((t) => t.dados));
+  return juntar([pokemon, ...tipos], { adversario: pokemon.dados, vantagens });
+}
+
+export async function buscarVantagensDoTipo(chave) {
+  const tipo = await buscarTipo(chave);
+  const adversario = { chave: tipo.dados.chave, nome: tipo.dados.nome };
+  return juntar([tipo], { adversario, vantagens: calcularVantagens([tipo.dados]) });
+}
+
+export async function buscarPokemonsDoTipo(chave) {
+  const tipo = await buscarTipo(chave);
+  return { ...tipo, dados: tipo.dados.pokemons };
+}
+
+// "Quem vence esse tipo?": os pokémons dos tipos fortes contra ele. Um pokémon com
+// dois tipos fortes aparece uma vez só, pelo maior multiplicador.
+export async function buscarQuemVenceTipo(chave) {
+  const resposta = await buscarVantagensDoTipo(chave);
+  const { vantagens } = resposta.dados;
+  const fortes = await Promise.all(vantagens.map((v) => buscarTipo(v.chave)));
+
+  const porId = new Map();
+  fortes.forEach((forte, i) => {
+    const { multiplicador } = vantagens[i];
+    const tipoForte = { chave: vantagens[i].chave, nome: vantagens[i].nome };
+    for (const pokemon of forte.dados.pokemons) {
+      const atual = porId.get(pokemon.id);
+      if (!atual || multiplicador > atual.multiplicador) porId.set(pokemon.id, { ...pokemon, tipoForte, multiplicador });
+    }
+  });
+  const pokemons = [...porId.values()].sort((a, b) => b.multiplicador - a.multiplicador || a.id - b.id);
+
+  return juntar([resposta, ...fortes], { ...resposta.dados, pokemons });
 }
