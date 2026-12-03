@@ -1,0 +1,165 @@
+.resultados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.resultados__cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.resultados__cabecalho .tela__titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.resultados__cabecalho .icone-tipo__imagem {
+  max-width: 2rem;
+}
+
+.resultados__controles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+
+.resultados__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.resultados__contagem {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-p);
+}
+
+.resultados__rotulo {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font-size: var(--texto-p);
+}
+
+.resultados__ordem {
+  padding: var(--esp-1) var(--esp-2);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-p);
+  background: var(--cor-superficie);
+}
+
+.resultados > .botao {
+  align-self: center;
+}
+
+.adversario {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border-radius: var(--raio-g);
+  background: linear-gradient(150deg, var(--heroi-a) 40%, var(--heroi-b));
+  color: var(--cor-sobre-forte);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.adversario__arte {
+  position: absolute;
+  z-index: -1;
+  right: -8%;
+  top: -6%;
+  width: 62%;
+  height: auto;
+  aspect-ratio: 1;
+  fill: var(--cor-arte);
+}
+
+
+
+.adversario__info {
+  flex: 1 1 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-1);
+  min-width: 0;
+  z-index: 1;
+}
+
+.adversario__rotulo {
+  font-size: var(--texto-p);
+  font-weight: 600;
+}
+
+.adversario__nome {
+  font-size: var(--texto-g);
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+.adversario__numero {
+  font-weight: 700;
+}
+
+.adversario__tipos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-1);
+}
+
+.adversario__imagem {
+  flex: 0 1 40%;
+  min-width: 0;
+  aspect-ratio: 1;
+  object-fit: contain;
+  z-index: 1;
+}
+
+
+
+.adversario__fraquezas {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  z-index: 1;
+}
+
+.filtro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.15rem;
+  border: 2px solid transparent;
+  border-radius: var(--raio-total);
+  background: none;
+  opacity: 0.5;
+}
+
+.filtro--todos {
+  padding: var(--esp-1) var(--esp-3);
+  background: var(--cor-superficie);
+  font-size: var(--texto-p);
+  font-weight: 600;
+}
+
+.filtro[aria-pressed="true"] {
+  border-color: var(--cor-texto);
+  opacity: 1;
+}
+
+.filtro__icone {
+  max-width: 2rem;
+  aspect-ratio: 1;
+}

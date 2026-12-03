@@ -1,6 +1,7 @@
 import { guardar, ler } from './cache.js';
 import { formatarHora, formatarNome } from '../util/formatar.js';
 import { TIPOS, tipoPorId } from './tipos.js';
+import { localizarArea, lugarPorId } from './kanto.js';
 
 const BASE = 'https://pokeapi.co/api/v2';
 const SPRITES = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon';
@@ -16,6 +17,32 @@ const NOMES_STAT = {
   'special-defense': 'Defesa Esp.',
   speed: 'Velocidade',
 };
+
+const REGIOES = {
+  'generation-i': { nome: 'Kanto', geracao: 1 },
+  'generation-ii': { nome: 'Johto', geracao: 2 },
+  'generation-iii': { nome: 'Hoenn', geracao: 3 },
+  'generation-iv': { nome: 'Sinnoh', geracao: 4 },
+  'generation-v': { nome: 'Unova', geracao: 5 },
+  'generation-vi': { nome: 'Kalos', geracao: 6 },
+  'generation-vii': { nome: 'Alola', geracao: 7 },
+  'generation-viii': { nome: 'Galar', geracao: 8 },
+  'generation-ix': { nome: 'Paldea', geracao: 9 },
+};
+
+const HABITATS = {
+  cave: 'Cavernas',
+  forest: 'Florestas',
+  grassland: 'Campos',
+  mountain: 'Montanhas',
+  rare: 'Raro',
+  'rough-terrain': 'Terreno acidentado',
+  sea: 'Mar',
+  urban: 'Cidades',
+  'waters-edge': 'Beira d’água',
+};
+
+const JOGOS_KANTO = ['firered', 'leafgreen'];
 
 export class ErroApi extends Error {
   constructor(tipo, mensagem) {
@@ -184,10 +211,9 @@ export async function buscarPokemonsDoTipo(chave) {
   return { ...tipo, dados: tipo.dados.pokemons };
 }
 
-// "Quem vence esse tipo?": os pokémons dos tipos fortes contra ele. Um pokémon com
-// dois tipos fortes aparece uma vez só, pelo maior multiplicador.
-export async function buscarQuemVenceTipo(chave) {
-  const resposta = await buscarVantagensDoTipo(chave);
+// Junta os pokémons dos tipos fortes. Um pokémon com dois tipos fortes aparece uma vez só,
+// pelo maior multiplicador.
+async function juntarQuemVence(resposta) {
   const { vantagens } = resposta.dados;
   const fortes = await Promise.all(vantagens.map((v) => buscarTipo(v.chave)));
 
@@ -203,4 +229,88 @@ export async function buscarQuemVenceTipo(chave) {
   const pokemons = [...porId.values()].sort((a, b) => b.multiplicador - a.multiplicador || a.id - b.id);
 
   return juntar([resposta, ...fortes], { ...resposta.dados, pokemons });
+}
+
+// "Quem vence esse tipo?": os pokémons dos tipos fortes contra ele.
+export async function buscarQuemVenceTipo(chave) {
+  return juntarQuemVence(await buscarVantagensDoTipo(chave));
+}
+
+// O mesmo para um pokémon adversário, combinando os dois tipos dele.
+export async function buscarQuemVencePokemon(id) {
+  return juntarQuemVence(await buscarVantagens(id));
+}
+
+function nomeDaArea(area) {
+  const limpo = area
+    .replace(/^kanto-/, '')
+    .replace(/-(area|\d*b?\d+f|room-\d+|item-rooms|entrance|inside|cave|summit|waterfall)$/g, '')
+    .replace(/-(area|\d*b?\d+f)$/g, '');
+  const rota = limpo.match(/^(?:([a-z]+)-)?(sea-)?route-(\d+)/);
+  if (rota) {
+    const nome = `${rota[2] ? 'Rota marítima' : 'Rota'} ${rota[3]}`;
+    return rota[1] ? `${nome} (${formatarNome(rota[1])})` : nome;
+  }
+  if (limpo === 'pokecenter') return 'Centro Pokémon';
+  return formatarNome(limpo);
+}
+
+function agruparJogos(porJogo) {
+  const grupos = new Map();
+  for (const [jogo, locais] of porJogo) {
+    const lista = [...locais].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const chave = lista.join('|');
+    if (!grupos.has(chave)) grupos.set(chave, { jogos: [], locais: lista });
+    grupos.get(chave).jogos.push(jogo);
+  }
+  return [...grupos.values()].map((g) => ({ jogo: g.jogos.join(', '), locais: g.locais }));
+}
+
+export function converterOndeVive(especie, encontros) {
+  const rotas = new Set();
+  const lugares = new Set();
+  const foraDoMapa = new Set();
+  const outrosJogos = new Map();
+
+  for (const encontro of encontros) {
+    const area = encontro.location_area.name;
+    const jogos = encontro.version_details.map((v) => v.version.name);
+
+    if (jogos.some((jogo) => JOGOS_KANTO.includes(jogo))) {
+      const local = localizarArea(area);
+      if (local?.rota) rotas.add(local.rota);
+      else if (local?.lugar) lugares.add(local.lugar);
+      else foraDoMapa.add(nomeDaArea(area));
+    }
+
+    for (const jogo of jogos.filter((j) => !JOGOS_KANTO.includes(j))) {
+      const nome = formatarNome(jogo);
+      if (!outrosJogos.has(nome)) outrosJogos.set(nome, new Set());
+      outrosJogos.get(nome).add(nomeDaArea(area));
+    }
+  }
+
+  const ordenarRotas = [...rotas].sort((a, b) => a - b);
+  return {
+    regiao: REGIOES[especie.generation.name] ?? { nome: formatarNome(especie.generation.name), geracao: null },
+    habitat: especie.habitat ? HABITATS[especie.habitat.name] ?? formatarNome(especie.habitat.name) : null,
+    lendario: especie.is_legendary || especie.is_mythical,
+    kanto: {
+      rotas: ordenarRotas,
+      lugares: [...lugares],
+      nomes: [...ordenarRotas.map((n) => `Rota ${n}`), ...[...lugares].map((id) => lugarPorId(id).nome)],
+      foraDoMapa: [...foraDoMapa],
+    },
+    outrosJogos: agruparJogos(outrosJogos),
+  };
+}
+
+export function buscarOndeVive(id) {
+  return comCache(`onde-vive:${id}`, async () => {
+    const [especie, encontros] = await Promise.all([
+      buscarJson(`/pokemon-species/${id}`),
+      buscarJson(`/pokemon/${id}/encounters`),
+    ]);
+    return converterOndeVive(especie, encontros);
+  });
 }

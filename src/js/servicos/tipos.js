@@ -22,3 +22,12 @@ export const TIPOS = [
 export function tipoPorId(id) {
   return TIPOS.find((tipo) => tipo.id === id) ?? { id, nome: id };
 }
+
+// As respostas da API trazem o tipo como { chave }; a lista local usa { id }.
+export function idDoTipo(tipo) {
+  return tipo.id ?? tipo.chave;
+}
+
+export function iconeDoTipo(id) {
+  return `${import.meta.env.BASE_URL}tipos/${id}.png`;
+}
