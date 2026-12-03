@@ -152,3 +152,21 @@ SharedPreferences).
 
 `guardar(chave, dados)`, `ler(chave)` e `ultimaAtualizacao()`. As chaves ganham
 o prefixo `cache:`. Erros de cota são engolidos (o app segue sem guardar).
+
+## Testes de falha: POK-16
+
+`npm run testar:falhas` roda o `api.js` com `fetch`, `localStorage` e
+`navigator.onLine` falsos e confere cada caso (sem internet, timeout, 404, erro
+500 e JSON inesperado, com e sem cache). Não precisa de internet.
+
+Para provocar o mesmo na tela (roteiro do Docs §5; os prints a 360 px são do Gastão):
+
+| Estado | Como provocar no navegador |
+|---|---|
+| Carregando | DevTools → Network → **Slow 3G**, depois recarregue a tela |
+| Erro | DevTools → Network → Request blocking → bloqueie `pokeapi.co` e recarregue (sem nada guardado) |
+| Vazio | `#/detalhe/99999` (404), ou Favoritos sem nenhum salvo |
+| Sem internet, sem cache | Network → **Offline**, limpe o `localStorage` e recarregue |
+| Sem internet, com cache | abra a tela online, ponha **Offline** e dê F5: aparece "dados de 14h32" |
+
+No emulador Android, use o modo avião no lugar do Offline do DevTools.
