@@ -1,0 +1,6 @@
+.favoritos,
+.favoritos__cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
