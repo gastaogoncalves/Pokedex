@@ -13,7 +13,7 @@ function atalhoTipo(tipo) {
   return criar(
     'a',
     {
-      classe: `atalho-tipo atalho-tipo--${tipo.id}`,
+      classe: `atalho-tipo cor-tipo--${tipo.id}`,
       href: `#/resultados/${tipo.id}`,
       'aria-label': `${formatarNome(tipo.id)} (${tipo.nome})`,
       aoClick: (evento) => {

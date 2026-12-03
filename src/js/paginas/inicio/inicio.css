@@ -176,22 +176,3 @@
     flex-basis: calc(33.333% - var(--esp-2));
   }
 }
-
-.atalho-tipo--bug { background: var(--icone-bug); }
-.atalho-tipo--dark { background: var(--icone-dark); }
-.atalho-tipo--dragon { background: var(--icone-dragon); }
-.atalho-tipo--electric { background: var(--icone-electric); }
-.atalho-tipo--fairy { background: var(--icone-fairy); }
-.atalho-tipo--fighting { background: var(--icone-fighting); }
-.atalho-tipo--fire { background: var(--icone-fire); }
-.atalho-tipo--flying { background: var(--icone-flying); }
-.atalho-tipo--ghost { background: var(--icone-ghost); }
-.atalho-tipo--grass { background: var(--icone-grass); }
-.atalho-tipo--ground { background: var(--icone-ground); }
-.atalho-tipo--ice { background: var(--icone-ice); }
-.atalho-tipo--normal { background: var(--icone-normal); }
-.atalho-tipo--poison { background: var(--icone-poison); }
-.atalho-tipo--psychic { background: var(--icone-psychic); }
-.atalho-tipo--rock { background: var(--icone-rock); }
-.atalho-tipo--steel { background: var(--icone-steel); }
-.atalho-tipo--water { background: var(--icone-water); }
